@@ -5,7 +5,9 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "syscall.h"
+
 #include "defs.h"
+extern uint64 sys_trace(void);
 
 // Fetch the uint64 at addr from the current process.
 int
@@ -128,24 +130,32 @@ static uint64 (*syscalls[])(void) = {
   [SYS_unlink]  = sys_unlink,
   [SYS_link]    = sys_link,
   [SYS_mkdir]   = sys_mkdir,
+
   [SYS_close]   = sys_close,
-  [SYS_sync]    = sys_sync,
+  [SYS_sync]  = sys_sync,
+  [SYS_trace] = sys_trace,
   // clang-format on
 };
 
 void
 syscall(void)
 {
-  int num;
-  struct proc *p = myproc();
 
-  num = p->trapframe->a7;
-  if (num > 0 && num < NELEM(syscalls) && syscalls[num]) {
-    // Use num to lookup the system call function for num, call it,
-    // and store its return value in p->trapframe->a0
+  int num;
+
+
+  struct proc *p = myproc();
+num=p->trapframe->a7;
+if(num > 0 && num < NELEM(syscalls) && syscalls[num]){
     p->trapframe->a0 = syscalls[num]();
+
+    // Agar ye system call mask mein shamil hai, toh print karein
+    if((p->tmask & (1 << num)) != 0){
+printk("%d: syscall %d -> %ld\n", p->pid, num, p->trapframe->a0);
+    }
   } else {
-    printk("%d %s: unknown sys call %d\n", p->pid, p->name, num);
+//    printf("%d %s: unknown sys call %d\n", p->pid, p->name, num);
     p->trapframe->a0 = -1;
   }
+
 }
