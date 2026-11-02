@@ -1,3 +1,4 @@
+
 #include "types.h"
 #include "param.h"
 #include "memlayout.h"
@@ -125,7 +126,9 @@ found:
   p->pid = allocpid();
   p->state = USED;
   p->tmask = 0;
-  // Allocate a trapframe page.
+
+  p->priority= 10;
+// Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
     freeproc(p);
     release(&p->lock);
@@ -268,6 +271,7 @@ kfork(void)
   }
 np->tmask = p->tmask;
   // Copy user memory from parent to child.
+np->priority = p->priority;
   if (uvmcopy(p->pagetable, np->pagetable, p->sz) < 0) {
     freeproc(np);
     release(&np->lock);
@@ -440,28 +444,38 @@ scheduler(void)
     // and wfi.
     intr_on();
     intr_off();
+int found = 0;
+struct proc *best = 0;
+int highest = -1;
 
-    int found = 0;
-    for (p = proc; p < &proc[NPROC]; p++) {
-      acquire(&p->lock);
-      if (p->state == RUNNABLE) {
-        // Switch to chosen process.  It is the process's job
-        // to release its lock and then reacquire it
-        // before jumping back to us.
-        p->state = RUNNING;
-        c->proc = p;
-        swtch(&c->context, &p->context);
+// Find the runnable process with highest priority.
+for (p = proc; p < &proc[NPROC]; p++) {
+  acquire(&p->lock);
 
-        // Don't re-enable interrupts on release.
-        mycpu()->intena = 0;
+  if (p->state == RUNNABLE && p->priority > highest) {
+    highest = p->priority;
+    best = p;
+  }
 
-        // Process is done running for now.
-        // It should have changed its p->state before coming back.
-        c->proc = 0;
-        found = 1;
-      }
-      release(&p->lock);
-    }
+  release(&p->lock);
+}
+
+// Run the selected process.
+if (best != 0) {
+  acquire(&best->lock);
+
+  if (best->state == RUNNABLE) {
+    best->state = RUNNING;
+    c->proc = best;
+    swtch(&c->context, &best->context);
+
+    mycpu()->intena = 0;
+    c->proc = 0;
+    found = 1;
+  }
+
+  release(&best->lock);
+}
     if (found == 0) {
       // nothing to run; stop running on this core until an interrupt.
       asm volatile("wfi");

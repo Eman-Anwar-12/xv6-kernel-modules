@@ -1,3 +1,4 @@
+
 #include "types.h"
 #include "riscv.h"
 #include "defs.h"
@@ -13,7 +14,7 @@ sys_exit(void)
   int n;
   argint(0, &n);
   kexit(n);
-  return 0; // not reached
+  return 0;
 }
 
 uint64
@@ -52,9 +53,6 @@ sys_sbrk(void)
       return -1;
     }
   } else {
-    // Lazily allocate memory for this process: increase its memory
-    // size but don't allocate memory. If the processes uses the
-    // memory, vmfault() will allocate it.
     if (addr + n < addr)
       return -1;
     if (addr + n > TRAPFRAME)
@@ -98,8 +96,6 @@ sys_kill(void)
   return kkill(pid);
 }
 
-// return how many clock tick interrupts have occurred
-// since start.
 uint64
 sys_uptime(void)
 {
@@ -110,11 +106,30 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
 uint64
 sys_trace(void)
 {
   int mask;
   argint(0, &mask);
   myproc()->tmask = mask;
+  return 0;
+}
+
+uint64
+sys_setpriority(void)
+{
+  int priority;
+  struct proc *p = myproc();
+
+  argint(0, &priority);
+
+  if(priority < 1 || priority > 20)
+    return -1;
+
+  acquire(&p->lock);
+  p->priority = priority;
+  release(&p->lock);
+
   return 0;
 }
