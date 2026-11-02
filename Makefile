@@ -149,6 +149,7 @@ UPROGS=\
 	$U/_zombie\
         $U/_trace\
 		$U/_setpriority\
+        $U/_getprocs\
 	$U/_logstress\
 	$U/_forphan\
 	$U/_dorphan\

@@ -715,3 +715,23 @@ procdump(void)
     printk("\n");
   }
 }
+int
+getprocs(void)
+{
+  struct proc *p;
+  int count = 0;
+
+  for(p = proc; p < &proc[NPROC]; p++){
+    acquire(&p->lock);
+
+    if(p->state != UNUSED){
+      printk("PID: %d | Name: %s | State: %d | Priority: %d\n",
+             p->pid, p->name, p->state, p->priority);
+      count++;
+    }
+
+    release(&p->lock);
+  }
+
+  return count;
+}

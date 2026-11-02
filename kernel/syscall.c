@@ -10,6 +10,7 @@
 
 extern uint64 sys_trace(void);
 extern uint64 sys_setpriority(void);
+extern uint64 sys_getprocs(void);
 
 // Fetch the uint64 at addr from the current process.
 int
@@ -118,6 +119,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_sync]    = sys_sync,
   [SYS_trace]   = sys_trace,
   [SYS_setpriority] = sys_setpriority,
+  [SYS_getprocs] = sys_getprocs,
 };
 
 void

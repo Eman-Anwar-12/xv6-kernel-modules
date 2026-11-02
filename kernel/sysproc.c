@@ -133,3 +133,8 @@ sys_setpriority(void)
 
   return 0;
 }
+uint64
+sys_getprocs(void)
+{
+  return getprocs();
+}
