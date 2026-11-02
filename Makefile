@@ -145,20 +145,22 @@ UPROGS=\
 	$U/_stressfs\
 	$U/_usertests\
 	$U/_grind\
-	$U/_wc\
-	$U/_zombie\
+        $U/_wc\
+        $U/_zombie\
         $U/_trace\
-		$U/_setpriority\
+        $U/_setpriority\
         $U/_getprocs\
-	    $U/_meminfo\
-		$U/_getcpu\
-		$U/_diskinfo\
-		$U/_fsinfo\
-		$U/_ipcinfo\
-	$U/_logstress\
-	$U/_forphan\
-	$U/_dorphan\
-	$U/_sync\
+        $U/_meminfo\
+        $U/_getcpu\
+        $U/_diskinfo\
+        $U/_fsinfo\
+        $U/_ipcinfo\
+        $U/_klog\
+        $U/_logstress\
+        $U/_forphan\
+        $U/_dorphan\
+        $U/_sync\
+
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

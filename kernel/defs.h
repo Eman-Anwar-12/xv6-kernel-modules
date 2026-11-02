@@ -85,6 +85,9 @@ void            panic(char*) __attribute__((noreturn));
 void            printkinit(void);
 
 // proc.c
+void show_events(void);
+void log_event(int, char *);
+
 int             cpuid(void);
 void            kexit(int);
 int             kfork(void);

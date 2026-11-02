@@ -11,6 +11,18 @@ struct cpu cpus[NCPU];
 
 struct proc proc[NPROC];
 
+#define MAX_EVENTS 100
+
+struct kernel_event {
+  int pid;
+  char event[16];
+};
+
+struct kernel_event event_log[MAX_EVENTS];
+int event_count = 0;
+struct spinlock event_lock;
+
+
 struct proc *initproc;
 
 int nextpid = 1;
@@ -44,6 +56,39 @@ proc_mapstacks(pagetable_t kpgtbl)
   }
 }
 
+void
+log_event(int pid, char *event)
+{
+  acquire(&event_lock);
+
+  if(event_count < MAX_EVENTS){
+    event_log[event_count].pid = pid;
+    safestrcpy(event_log[event_count].event, event, sizeof(event_log[event_count].event));
+    event_count++;
+  }
+
+  release(&event_lock);
+}
+
+void
+show_events(void)
+{
+  acquire(&event_lock);
+
+  printk("===== Kernel Event Log =====\n");
+
+  for(int i = 0; i < event_count; i++){
+    printk("PID: %d | Event: %s\n",
+           event_log[i].pid,
+           event_log[i].event);
+  }
+
+  printk("Total Events: %d\n", event_count);
+
+  release(&event_lock);
+}
+
+
 // initialize the proc table.
 void
 procinit(void)
@@ -51,6 +96,7 @@ procinit(void)
   struct proc *p;
 
   initlock(&pid_lock, "nextpid");
+  initlock(&event_lock, "event_lock");
   initlock(&wait_lock, "wait_lock");
   for (p = proc; p < &proc[NPROC]; p++) {
     initlock(&p->lock, "proc");
@@ -305,6 +351,7 @@ np->priority = p->priority;
   acquire(&np->lock);
   np->state = RUNNABLE;
   release(&np->lock);
+  log_event(pid, "FORK");
 
   return pid;
 }
@@ -333,8 +380,9 @@ kexit(int status)
   struct proc *p = myproc();
 
   if (p == initproc)
-    panic("init exiting");
+  panic("init exiting");
 
+log_event(p->pid, "EXIT");
   // Close all open files.
   for (int fd = 0; fd < NOFILE; fd++) {
     if (p->ofile[fd]) {

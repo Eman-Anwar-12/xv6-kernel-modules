@@ -179,3 +179,10 @@ sys_ipcread(void)
   return getipcread();
 }
 
+uint64
+sys_klog(void)
+{
+  show_events();
+  return 0;
+}
+

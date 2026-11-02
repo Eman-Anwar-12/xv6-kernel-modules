@@ -58,3 +58,4 @@ uint64 fsused(void);
 uint64 fstotal(void);
 uint64 ipcwrite(void);
 uint64 ipcread(void);
+uint64 klog(void);

@@ -53,3 +53,4 @@ entry("fsused");
 entry("fstotal");
 entry("ipcwrite");
 entry("ipcread");
+entry("klog");
