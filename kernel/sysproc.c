@@ -186,3 +186,10 @@ sys_klog(void)
   return 0;
 }
 
+uint64
+sys_fdinfo(void)
+{
+  return getopenfiles();
+}
+
+

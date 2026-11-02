@@ -797,3 +797,19 @@ getcputicks(void)
 
   return count;
 }
+
+
+// Count open file descriptors of the current process.
+int
+getopenfiles(void)
+{
+  struct proc *p = myproc();
+  int count = 0;
+
+  for(int fd = 0; fd < NOFILE; fd++){
+    if(p->ofile[fd] != 0)
+      count++;
+  }
+
+  return count;
+}

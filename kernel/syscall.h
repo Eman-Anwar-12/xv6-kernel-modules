@@ -32,3 +32,4 @@
 #define SYS_ipcwrite 31
 #define SYS_ipcread 32
 #define SYS_klog 33
+#define SYS_fdinfo 34

@@ -19,6 +19,7 @@ extern uint64 sys_fstotal(void);
 extern uint64 sys_ipcwrite(void);
 extern uint64 sys_ipcread(void);
 extern uint64 sys_klog(void);
+extern uint64 sys_fdinfo(void);
 
 // Fetch the uint64 at addr from the current process.
 int
@@ -136,6 +137,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_ipcwrite] = sys_ipcwrite,
   [SYS_ipcread] = sys_ipcread,
   [SYS_klog] = sys_klog,
+  [SYS_fdinfo] = sys_fdinfo,
 };
 
 void

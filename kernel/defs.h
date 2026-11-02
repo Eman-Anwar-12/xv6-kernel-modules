@@ -88,6 +88,7 @@ void            printkinit(void);
 void show_events(void);
 void log_event(int, char *);
 
+
 int             cpuid(void);
 void            kexit(int);
 int             kfork(void);
@@ -114,7 +115,7 @@ int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
 int             getprocs(void);
 uint64          getcputicks(void);
-
+int             getopenfiles(void);
 // swtch.S
 void            swtch(struct context*, struct context*);
 

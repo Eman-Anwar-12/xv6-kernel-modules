@@ -156,6 +156,7 @@ UPROGS=\
         $U/_fsinfo\
         $U/_ipcinfo\
         $U/_klog\
+		$U/_fdinfo\
         $U/_logstress\
         $U/_forphan\
         $U/_dorphan\

@@ -54,3 +54,4 @@ entry("fstotal");
 entry("ipcwrite");
 entry("ipcread");
 entry("klog");
+entry("fdinfo");
