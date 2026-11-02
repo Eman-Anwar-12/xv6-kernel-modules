@@ -154,3 +154,15 @@ sys_diskstats(void)
 {
   return getdiskreads() + getdiskwrites();
 }
+
+uint64
+sys_fsused(void)
+{
+  return getfsused();
+}
+
+uint64
+sys_fstotal(void)
+{
+  return getfstotal();
+}

@@ -27,3 +27,5 @@
 #define SYS_meminfo 26
 #define SYS_getcpu 27
 #define SYS_diskstats 28
+#define SYS_fsused 29
+#define SYS_fstotal 30

@@ -36,12 +36,15 @@ int             filestat(struct file*, uint64 addr);
 int             filewrite(struct file*, uint64, int n);
 
 // fs.c
+uint64 getfsused(void);
+uint64 getfstotal(void);
 void            fsinit(int);
 int             dirlink(struct inode*, char*, uint);
 struct inode*   dirlookup(struct inode*, char*, uint*);
 struct inode*   ialloc(uint, short);
 struct inode*   idup(struct inode*);
 void            iinit();
+
 void            ilock(struct inode*);
 void            iput(struct inode*);
 void            iunlock(struct inode*);

@@ -14,6 +14,8 @@ extern uint64 sys_getprocs(void);
 extern uint64 sys_meminfo(void);
 extern uint64 sys_getcpu(void);
 extern uint64 sys_diskstats(void);
+extern uint64 sys_fsused(void);
+extern uint64 sys_fstotal(void);
 
 // Fetch the uint64 at addr from the current process.
 int
@@ -126,6 +128,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_meminfo] = sys_meminfo,
   [SYS_getcpu]  = sys_getcpu,
   [SYS_diskstats] = sys_diskstats,
+  [SYS_fsused]  = sys_fsused,
+  [SYS_fstotal] = sys_fstotal,
 };
 
 void

@@ -153,6 +153,7 @@ UPROGS=\
 	    $U/_meminfo\
 		$U/_getcpu\
 		$U/_diskinfo\
+		$U/_fsinfo\
 	$U/_logstress\
 	$U/_forphan\
 	$U/_dorphan\

@@ -25,6 +25,8 @@
 // there should be one superblock per disk device, but we run with
 // only one device
 struct superblock sb;
+struct spinlock fslock;
+uint64 used_blocks;
 
 // Read the super block.
 static void
@@ -38,15 +40,36 @@ readsb(int dev, struct superblock *sb)
 }
 
 // Init fs
+
 void
 fsinit(int dev)
 {
   readsb(dev, &sb);
+
   if (sb.magic != FSMAGIC)
     panic("invalid file system");
+
+  initlock(&fslock, "fslock");
+  used_blocks = 0;
+
+  uint b, bi;
+  struct buf *bp;
+
+  for(b = 0; b < sb.size; b += BPB){
+    bp = bread(dev, BBLOCK(b, sb));
+
+    for(bi = 0; bi < BPB && b + bi < sb.size; bi++){
+      if(bp->data[bi / 8] & (1 << (bi % 8)))
+        used_blocks++;
+    }
+
+    brelse(bp);
+  }
+
   initlog(dev, &sb);
   ireclaim(dev);
 }
+
 
 // Zero a block.
 static void
@@ -79,6 +102,9 @@ balloc(uint dev)
         bp->data[bi / 8] |= m;           // Mark block in use.
         log_write(bp);
         brelse(bp);
+        acquire(&fslock);
+        used_blocks++;
+        release(&fslock);
         bzero(dev, b + bi);
         return b + bi;
       }
@@ -104,6 +130,10 @@ bfree(int dev, uint b)
   bp->data[bi / 8] &= ~m;
   log_write(bp);
   brelse(bp);
+    acquire(&fslock);
+  if (used_blocks > 0)
+    used_blocks--;
+  release(&fslock);
 }
 
 // Inodes.
@@ -738,4 +768,22 @@ struct inode *
 nameiparent(char *path, char *name)
 {
   return namex(path, 1, name);
+}
+
+uint64
+getfsused(void)
+{
+  uint64 count;
+
+  acquire(&fslock);
+  count = used_blocks;
+  release(&fslock);
+
+  return count;
+}
+
+uint64
+getfstotal(void)
+{
+  return sb.size;
 }

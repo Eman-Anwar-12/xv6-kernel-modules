@@ -49,3 +49,5 @@ entry("getprocs");
 entry("meminfo");
 entry("getcpu");
 entry("diskstats");
+entry("fsused");
+entry("fstotal");
