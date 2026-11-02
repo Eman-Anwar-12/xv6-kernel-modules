@@ -92,6 +92,7 @@ struct proc {
 
 int tmask;
 int priority;
+uint64 cputicks;
 
   // wait_lock must be held when using this:
   struct proc *parent; // Parent process

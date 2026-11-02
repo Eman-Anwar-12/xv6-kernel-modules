@@ -151,6 +151,7 @@ UPROGS=\
 		$U/_setpriority\
         $U/_getprocs\
 	    $U/_meminfo\
+		$U/_getcpu\
 	$U/_logstress\
 	$U/_forphan\
 	$U/_dorphan\

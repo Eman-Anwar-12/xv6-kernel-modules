@@ -52,3 +52,4 @@ int trace(int);
 int setpriority(int);
 int getprocs(void);
 uint64 meminfo(void);
+uint64 getcpu(void);

@@ -25,3 +25,4 @@
 #define SYS_setpriority 24
 #define SYS_getprocs 25
 #define SYS_meminfo 26
+#define SYS_getcpu 27

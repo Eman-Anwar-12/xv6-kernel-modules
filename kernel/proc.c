@@ -128,6 +128,7 @@ found:
   p->tmask = 0;
 
   p->priority= 10;
+  p->cputicks = 0;
 // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
     freeproc(p);
@@ -732,6 +733,19 @@ getprocs(void)
 
     release(&p->lock);
   }
+
+  return count;
+}
+
+uint64
+getcputicks(void)
+{
+  struct proc *p = myproc();
+  uint64 count;
+
+  acquire(&p->lock);
+  count = p->cputicks;
+  release(&p->lock);
 
   return count;
 }

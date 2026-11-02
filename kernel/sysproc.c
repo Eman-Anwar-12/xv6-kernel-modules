@@ -143,3 +143,9 @@ sys_meminfo(void)
 {
   return getfreemem() * PGSIZE;
 }
+
+uint64
+sys_getcpu(void)
+{
+  return getcputicks();
+}
