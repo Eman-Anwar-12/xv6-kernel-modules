@@ -26,3 +26,4 @@
 #define SYS_getprocs 25
 #define SYS_meminfo 26
 #define SYS_getcpu 27
+#define SYS_diskstats 28

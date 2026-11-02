@@ -48,3 +48,4 @@ entry("setpriority");
 entry("getprocs");
 entry("meminfo");
 entry("getcpu");
+entry("diskstats");

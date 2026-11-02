@@ -53,3 +53,4 @@ int setpriority(int);
 int getprocs(void);
 uint64 meminfo(void);
 uint64 getcpu(void);
+uint64 diskstats(void);

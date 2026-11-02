@@ -149,3 +149,8 @@ sys_getcpu(void)
 {
   return getcputicks();
 }
+uint64
+sys_diskstats(void)
+{
+  return getdiskreads() + getdiskwrites();
+}
