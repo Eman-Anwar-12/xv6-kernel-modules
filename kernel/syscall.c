@@ -16,6 +16,8 @@ extern uint64 sys_getcpu(void);
 extern uint64 sys_diskstats(void);
 extern uint64 sys_fsused(void);
 extern uint64 sys_fstotal(void);
+extern uint64 sys_ipcwrite(void);
+extern uint64 sys_ipcread(void);
 
 // Fetch the uint64 at addr from the current process.
 int
@@ -130,6 +132,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_diskstats] = sys_diskstats,
   [SYS_fsused]  = sys_fsused,
   [SYS_fstotal] = sys_fstotal,
+  [SYS_ipcwrite] = sys_ipcwrite,
+  [SYS_ipcread] = sys_ipcread,
 };
 
 void

@@ -56,3 +56,5 @@ uint64 getcpu(void);
 uint64 diskstats(void);
 uint64 fsused(void);
 uint64 fstotal(void);
+uint64 ipcwrite(void);
+uint64 ipcread(void);

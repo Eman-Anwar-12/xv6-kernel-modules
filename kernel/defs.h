@@ -71,6 +71,9 @@ void            begin_op(void);
 void            end_op(void);
 
 // pipe.c
+void ipcinit(void);
+uint64 getipcwrite(void);
+uint64 getipcread(void);
 int             pipealloc(struct file**, struct file**);
 void            pipeclose(struct pipe*, int);
 int             piperead(struct pipe*, uint64, int);

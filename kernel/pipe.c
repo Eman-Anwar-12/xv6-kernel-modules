@@ -1,3 +1,4 @@
+
 #include "types.h"
 #include "riscv.h"
 #include "defs.h"
@@ -10,14 +11,26 @@
 
 #define PIPESIZE 512
 
+struct spinlock ipclock;
+uint64 ipc_read_bytes;
+uint64 ipc_write_bytes;
+
 struct pipe {
   struct spinlock lock;
   char data[PIPESIZE];
-  uint nread;    // number of bytes read
-  uint nwrite;   // number of bytes written
-  int readopen;  // read fd is still open
-  int writeopen; // write fd is still open
+  uint nread;
+  uint nwrite;
+  int readopen;
+  int writeopen;
 };
+
+void
+ipcinit(void)
+{
+  initlock(&ipclock, "ipclock");
+  ipc_read_bytes = 0;
+  ipc_write_bytes = 0;
+}
 
 int
 pipealloc(struct file **f0, struct file **f1)
@@ -85,7 +98,7 @@ pipewrite(struct pipe *pi, uint64 addr, int n)
       release(&pi->lock);
       return -1;
     }
-    if (pi->nwrite == pi->nread + PIPESIZE) { //DOC: pipewrite-full
+    if (pi->nwrite == pi->nread + PIPESIZE) {
       wakeup(&pi->nread);
       sleep_prepare(&pi->nwrite);
       release(&pi->lock);
@@ -100,6 +113,10 @@ pipewrite(struct pipe *pi, uint64 addr, int n)
       }
       pi->data[pi->nwrite++ % PIPESIZE] = ch;
       i++;
+
+      acquire(&ipclock);
+      ipc_write_bytes++;
+      release(&ipclock);
     }
   }
   wakeup(&pi->nread);
@@ -116,17 +133,17 @@ piperead(struct pipe *pi, uint64 addr, int n)
   char ch;
 
   acquire(&pi->lock);
-  while (pi->nread == pi->nwrite && pi->writeopen) { //DOC: pipe-empty
+  while (pi->nread == pi->nwrite && pi->writeopen) {
     if (killed(pr)) {
       release(&pi->lock);
       return -1;
     }
-    sleep_prepare(&pi->nread); //DOC: piperead-sleep
+    sleep_prepare(&pi->nread);
     release(&pi->lock);
     sleep();
     acquire(&pi->lock);
   }
-  for (i = 0; i < n; i++) { //DOC: piperead-copy
+  for (i = 0; i < n; i++) {
     if (pi->nread == pi->nwrite)
       break;
     ch = pi->data[pi->nread % PIPESIZE];
@@ -136,8 +153,36 @@ piperead(struct pipe *pi, uint64 addr, int n)
       break;
     }
     pi->nread++;
+
+    acquire(&ipclock);
+    ipc_read_bytes++;
+    release(&ipclock);
   }
-  wakeup(&pi->nwrite); //DOC: piperead-wakeup
+  wakeup(&pi->nwrite);
   release(&pi->lock);
   return i;
+}
+
+uint64
+getipcwrite(void)
+{
+  uint64 count;
+
+  acquire(&ipclock);
+  count = ipc_write_bytes;
+  release(&ipclock);
+
+  return count;
+}
+
+uint64
+getipcread(void)
+{
+  uint64 count;
+
+  acquire(&ipclock);
+  count = ipc_read_bytes;
+  release(&ipclock);
+
+  return count;
 }

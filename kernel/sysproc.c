@@ -166,3 +166,16 @@ sys_fstotal(void)
 {
   return getfstotal();
 }
+
+uint64
+sys_ipcwrite(void)
+{
+  return getipcwrite();
+}
+
+uint64
+sys_ipcread(void)
+{
+  return getipcread();
+}
+

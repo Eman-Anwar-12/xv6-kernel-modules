@@ -29,3 +29,5 @@
 #define SYS_diskstats 28
 #define SYS_fsused 29
 #define SYS_fstotal 30
+#define SYS_ipcwrite 31
+#define SYS_ipcread 32
