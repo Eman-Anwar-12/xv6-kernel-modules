@@ -138,3 +138,8 @@ sys_getprocs(void)
 {
   return getprocs();
 }
+uint64
+sys_meminfo(void)
+{
+  return getfreemem() * PGSIZE;
+}

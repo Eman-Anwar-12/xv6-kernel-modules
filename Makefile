@@ -150,6 +150,7 @@ UPROGS=\
         $U/_trace\
 		$U/_setpriority\
         $U/_getprocs\
+	    $U/_meminfo\
 	$U/_logstress\
 	$U/_forphan\
 	$U/_dorphan\

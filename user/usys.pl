@@ -46,3 +46,4 @@ entry("sync");
 entry("trace");
 entry("setpriority");
 entry("getprocs");
+entry("meminfo");

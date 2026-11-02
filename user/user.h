@@ -51,3 +51,4 @@ void free(void *);
 int trace(int);
 int setpriority(int);
 int getprocs(void);
+uint64 meminfo(void);
