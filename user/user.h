@@ -60,3 +60,6 @@ uint64 ipcwrite(void);
 uint64 ipcread(void);
 uint64 klog(void);
 int fdinfo(void);
+int pimutex_init(int id);
+int pimutex_lock(int id);
+int pimutex_unlock(int id);

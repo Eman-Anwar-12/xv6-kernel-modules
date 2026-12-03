@@ -20,6 +20,9 @@ extern uint64 sys_ipcwrite(void);
 extern uint64 sys_ipcread(void);
 extern uint64 sys_klog(void);
 extern uint64 sys_fdinfo(void);
+extern uint64 sys_pimutex_init(void);
+extern uint64 sys_pimutex_lock(void);
+extern uint64 sys_pimutex_unlock(void);
 
 // Fetch the uint64 at addr from the current process.
 int
@@ -138,6 +141,9 @@ static uint64 (*syscalls[])(void) = {
   [SYS_ipcread] = sys_ipcread,
   [SYS_klog] = sys_klog,
   [SYS_fdinfo] = sys_fdinfo,
+  [SYS_pimutex_init] = sys_pimutex_init,
+  [SYS_pimutex_lock] = sys_pimutex_lock,
+  [SYS_pimutex_unlock] = sys_pimutex_unlock,
 };
 
 void

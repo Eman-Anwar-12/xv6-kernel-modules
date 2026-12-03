@@ -11,6 +11,7 @@ OBJS = \
   $K/spinlock.o \
   $K/semaphore.o \
   $K/rwlock.o \
+  $K/pimutex.o \
   $K/string.o \
   $K/main.o \
   $K/vm.o \
@@ -159,6 +160,7 @@ UPROGS=\
         $U/_ipcinfo\
         $U/_klog\
 		$U/_fdinfo\
+		$U/_pimutextest\
         $U/_logstress\
         $U/_forphan\
         $U/_dorphan\

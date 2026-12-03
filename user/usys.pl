@@ -55,3 +55,6 @@ entry("ipcwrite");
 entry("ipcread");
 entry("klog");
 entry("fdinfo");
+entry("pimutex_init");
+entry("pimutex_lock");
+entry("pimutex_unlock");

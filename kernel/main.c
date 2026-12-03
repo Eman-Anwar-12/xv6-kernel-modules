@@ -7,6 +7,7 @@
 #include "defs.h"
 #include "semaphore.h"
 #include "rwlock.h"
+#include "pimutex.h"
 
 volatile static int started = 0;
 static struct semaphore test_sem;
@@ -27,6 +28,8 @@ main()
     kvminit();
     kvminithart();
     procinit();
+        pimutexinit();
+    printk("Priority Inheritance Mutex initialized\n");
 
     // Initialize and test semaphore
     sem_init(&test_sem, 1, "test_sem");

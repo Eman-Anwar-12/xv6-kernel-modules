@@ -7,6 +7,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "vm.h"
+#include "pimutex.h"
 
 uint64
 sys_exit(void)
@@ -120,24 +121,23 @@ uint64
 sys_setpriority(void)
 {
   int priority;
-  struct proc *p = myproc();
 
   argint(0, &priority);
 
-  if(priority < 1 || priority > 20)
+  if (priority < 1 || priority > 20)
     return -1;
 
-  acquire(&p->lock);
-  p->priority = priority;
-  release(&p->lock);
+  pimutex_set_base_priority(myproc(), priority);
 
   return 0;
 }
+
 uint64
 sys_getprocs(void)
 {
   return getprocs();
 }
+
 uint64
 sys_meminfo(void)
 {
@@ -149,6 +149,7 @@ sys_getcpu(void)
 {
   return getcputicks();
 }
+
 uint64
 sys_diskstats(void)
 {
@@ -191,5 +192,3 @@ sys_fdinfo(void)
 {
   return getopenfiles();
 }
-
-

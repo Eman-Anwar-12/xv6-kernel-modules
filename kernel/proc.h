@@ -92,7 +92,8 @@ struct proc {
   int pid;              // Process ID
 
 int tmask;
-int priority;
+int priority;       // Effective priority
+int base_priority; // Original priority
 uint64 cputicks;
 
   // wait_lock must be held when using this:

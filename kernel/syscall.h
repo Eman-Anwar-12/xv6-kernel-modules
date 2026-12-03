@@ -33,3 +33,6 @@
 #define SYS_ipcread 32
 #define SYS_klog 33
 #define SYS_fdinfo 34
+#define SYS_pimutex_init   35
+#define SYS_pimutex_lock   36
+#define SYS_pimutex_unlock 37
