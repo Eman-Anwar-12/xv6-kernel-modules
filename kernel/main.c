@@ -6,9 +6,11 @@
 #include "spinlock.h"
 #include "defs.h"
 #include "semaphore.h"
+#include "rwlock.h"
 
 volatile static int started = 0;
 static struct semaphore test_sem;
+static struct rwlock test_rwlock;
 
 // start() jumps here in supervisor mode on all CPUs.
 void
@@ -35,6 +37,20 @@ main()
 
     sem_signal(&test_sem);
     printk("Semaphore signal successful\n");
+
+    // Initialize and test Reader-Writer Lock
+    initrwlock(&test_rwlock, "test_rwlock");
+    printk("Reader-Writer Lock initialized\n");
+
+    acquire_read(&test_rwlock);
+    printk("Reader lock acquired successfully\n");
+    release_read(&test_rwlock);
+    printk("Reader lock released successfully\n");
+
+    acquire_write(&test_rwlock);
+    printk("Writer lock acquired successfully\n");
+    release_write(&test_rwlock);
+    printk("Writer lock released successfully\n");
 
     trapinit();
     trapinithart();
