@@ -479,66 +479,59 @@ kwait(uint64 addr)
 //  - eventually that process transfers control
 //    via swtch back to the scheduler.
 void
+
 scheduler(void)
 {
   struct proc *p;
   struct cpu *c = mycpu();
 
   c->proc = 0;
+
   for (;;) {
-    // The most recent process to run may have had interrupts
-    // turned off; enable them to avoid a deadlock if all
-    // processes are waiting. Then turn them back off
-    // to avoid a possible race between an interrupt
-    // and wfi.
     intr_on();
     intr_off();
-int found = 0;
-struct proc *best = 0;
-int highest = -1;
 
-// Find the runnable process with highest priority.
-for (p = proc; p < &proc[NPROC]; p++) {
-  acquire(&p->lock);
+    struct proc *best = 0;
+    int highest = -1;
+    int best_idx = -1;
 
-  if (p->state == RUNNABLE && p->priority > highest) {
-    highest = p->priority;
-    best = p;
-  }
+    // Select the highest-priority runnable process
+    // using round-robin order for equal priorities.
+    for (int i = 1; i <= NPROC; i++) {
+      int idx = (c->lastproc + i) % NPROC;
+      p = &proc[idx];
 
-  release(&p->lock);
-}
+      acquire(&p->lock);
 
-// Run the selected process.
-if (best != 0) {
-  acquire(&best->lock);
+      if (p->state == RUNNABLE && p->priority > highest) {
+        highest = p->priority;
+        best = p;
+        best_idx = idx;
+      }
 
-  if (best->state == RUNNABLE) {
-    best->state = RUNNING;
-    c->proc = best;
-    swtch(&c->context, &best->context);
+      release(&p->lock);
+    }
 
-    mycpu()->intena = 0;
-    c->proc = 0;
-    found = 1;
-  }
+    if (best != 0) {
+      acquire(&best->lock);
 
-  release(&best->lock);
-}
-    if (found == 0) {
-      // nothing to run; stop running on this core until an interrupt.
+      if (best->state == RUNNABLE) {
+        best->state = RUNNING;
+        c->lastproc = best_idx;
+        c->proc = best;
+
+        swtch(&c->context, &best->context);
+
+        mycpu()->intena = 0;
+        c->proc = 0;
+      }
+
+      release(&best->lock);
+    } else {
       asm volatile("wfi");
     }
   }
 }
-
-// Switch to scheduler.  Must hold only p->lock
-// and have changed proc->state. Saves and restores
-// intena because intena is a property of this
-// kernel thread, not this CPU. It should
-// be proc->intena and proc->noff, but that would
-// break in the few places where a lock is held but
-// there's no process.
 void
 sched(void)
 {

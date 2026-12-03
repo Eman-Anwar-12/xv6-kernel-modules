@@ -290,38 +290,47 @@ uvmfree(pagetable_t pagetable, uint64 sz)
 }
 
 // Given a parent process's page table, copy
-// its memory into a child's page table.
-// Copies both the page table and the
-// physical memory.
+// its memory mappings into a child's page table.
+// Physical pages are shared until either process writes.
 // returns 0 on success, -1 on failure.
-// frees any allocated pages on failure.
 int
 uvmcopy(pagetable_t old, pagetable_t new, uint64 sz)
 {
   pte_t *pte;
   uint64 pa, i;
   uint flags;
-  char *mem;
 
   for (i = 0; i < sz; i += PGSIZE) {
     if ((pte = walk(old, i, 0)) == 0)
-      continue; // page table entry hasn't been allocated
+      continue;
     if ((*pte & PTE_V) == 0)
-      continue; // physical page hasn't been allocated
+      continue;
+
     pa = PTE2PA(*pte);
     flags = PTE_FLAGS(*pte);
-    if ((mem = kalloc()) == 0)
-      goto err;
-    memmove(mem, (char *)pa, PGSIZE);
-    if (mappages(new, i, PGSIZE, (uint64)mem, flags) != 0) {
-      kfree(mem);
+
+    // Only originally writable pages become COW.
+    if (flags & PTE_W) {
+      flags = (flags & ~PTE_W) | PTE_COW;
+      *pte = PA2PTE(pa) | flags;
+    }
+
+    // Share this physical page with the child.
+    krefinc(pa);
+
+    if (mappages(new, i, PGSIZE, pa, flags) != 0) {
+      kfree((void *)pa);
       goto err;
     }
   }
+
+  // Parent PTEs may have changed from writable to COW.
+  sfence_vma();
   return 0;
 
 err:
   uvmunmap(new, 0, i / PGSIZE, 1);
+  sfence_vma();
   return -1;
 }
 
@@ -354,13 +363,27 @@ copyout(pagetable_t pagetable, uint64 psz, uint64 dstva, char *src, uint64 len)
 
     pa0 = walkaddr(pagetable, va0);
     if (pa0 == 0) {
-      if ((pa0 = vmfault(pagetable, psz, va0, 0)) == 0) {
+      if ((pa0 = vmfault(pagetable, psz, va0, 0)) == 0)
         return -1;
-      }
     }
 
     pte = walk(pagetable, va0, 0);
-    // forbid copyout over read-only user text pages.
+    if (pte == 0 || (*pte & PTE_V) == 0)
+      return -1;
+
+    // Resolve COW before the kernel writes into the user page.
+    if (*pte & PTE_COW) {
+      if (cowfault(pagetable, va0) < 0)
+        return -1;
+
+      pte = walk(pagetable, va0, 0);
+      if (pte == 0 || (*pte & PTE_V) == 0)
+        return -1;
+
+      pa0 = PTE2PA(*pte);
+    }
+
+    // Forbid copyout over genuinely read-only user text pages.
     if ((*pte & PTE_W) == 0)
       return -1;
 
@@ -475,6 +498,48 @@ vmfault(pagetable_t pagetable, uint64 psz, uint64 va, int read)
     return 0;
   }
   return mem;
+}
+
+
+// Handle a write to a copy-on-write page.
+// Returns 0 on success, -1 if the address is not a valid COW page
+// or if a new physical page cannot be allocated.
+int
+cowfault(pagetable_t pagetable, uint64 va)
+{
+  pte_t *pte;
+  uint64 pa;
+  uint flags;
+  char *mem;
+
+  if (va >= MAXVA)
+    return -1;
+
+  va = PGROUNDDOWN(va);
+  pte = walk(pagetable, va, 0);
+
+  if (pte == 0 || (*pte & PTE_V) == 0 ||
+      (*pte & PTE_U) == 0 || (*pte & PTE_COW) == 0)
+    return -1;
+
+  pa = PTE2PA(*pte);
+  flags = PTE_FLAGS(*pte);
+
+  mem = kalloc();
+  if (mem == 0)
+    return -1;
+
+  memmove(mem, (char *)pa, PGSIZE);
+
+  // Replace the shared mapping with the private writable page.
+  flags = (flags | PTE_W) & ~PTE_COW;
+  *pte = PA2PTE((uint64)mem) | flags;
+
+  // Drop this process's reference to the old shared page.
+  kfree((void *)pa);
+
+  sfence_vma();
+  return 0;
 }
 
 int
