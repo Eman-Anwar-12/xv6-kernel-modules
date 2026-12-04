@@ -36,3 +36,6 @@
 #define SYS_pimutex_init   35
 #define SYS_pimutex_lock   36
 #define SYS_pimutex_unlock 37
+#define SYS_checkpoint_save     38
+#define SYS_checkpoint_recover  39
+#define SYS_checkpoint_delete   40

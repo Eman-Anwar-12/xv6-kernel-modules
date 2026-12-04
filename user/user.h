@@ -63,3 +63,6 @@ int fdinfo(void);
 int pimutex_init(int id);
 int pimutex_lock(int id);
 int pimutex_unlock(int id);
+int checkpoint_save(int app_id, int state);
+int checkpoint_recover(int app_id);
+int checkpoint_delete(int app_id);

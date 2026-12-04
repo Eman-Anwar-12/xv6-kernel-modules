@@ -192,3 +192,33 @@ sys_fdinfo(void)
 {
   return getopenfiles();
 }
+uint64
+sys_checkpoint_save(void)
+{
+  int app_id, state;
+
+  argint(0, &app_id);
+  argint(1, &state);
+
+  return checkpoint_save(app_id, state);
+}
+
+uint64
+sys_checkpoint_recover(void)
+{
+  int app_id;
+
+  argint(0, &app_id);
+
+  return checkpoint_recover(app_id);
+}
+
+uint64
+sys_checkpoint_delete(void)
+{
+  int app_id;
+
+  argint(0, &app_id);
+
+  return checkpoint_delete(app_id);
+}

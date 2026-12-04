@@ -205,6 +205,10 @@ void            virtio_disk_rw(struct buf *, int);
 void            virtio_disk_intr(void);
 uint64          getdiskreads(void);
 uint64          getdiskwrites(void);
-
+// recovery.c
+void recoveryinit(void);
+int checkpoint_save(int, int);
+int checkpoint_recover(int);
+int checkpoint_delete(int);
 // number of elements in fixed-size array
 #define NELEM(x) (sizeof(x) / sizeof((x)[0]))

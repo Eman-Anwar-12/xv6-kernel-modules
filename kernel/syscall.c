@@ -23,6 +23,9 @@ extern uint64 sys_fdinfo(void);
 extern uint64 sys_pimutex_init(void);
 extern uint64 sys_pimutex_lock(void);
 extern uint64 sys_pimutex_unlock(void);
+extern uint64 sys_checkpoint_save(void);
+extern uint64 sys_checkpoint_recover(void);
+extern uint64 sys_checkpoint_delete(void);
 
 // Fetch the uint64 at addr from the current process.
 int
@@ -144,6 +147,9 @@ static uint64 (*syscalls[])(void) = {
   [SYS_pimutex_init] = sys_pimutex_init,
   [SYS_pimutex_lock] = sys_pimutex_lock,
   [SYS_pimutex_unlock] = sys_pimutex_unlock,
+  [SYS_checkpoint_save] = sys_checkpoint_save,
+  [SYS_checkpoint_recover] = sys_checkpoint_recover,
+  [SYS_checkpoint_delete] = sys_checkpoint_delete,
 };
 
 void

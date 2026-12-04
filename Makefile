@@ -12,6 +12,7 @@ OBJS = \
   $K/semaphore.o \
   $K/rwlock.o \
   $K/pimutex.o \
+  $K/recovery.o \
   $K/string.o \
   $K/main.o \
   $K/vm.o \
@@ -161,6 +162,7 @@ UPROGS=\
         $U/_klog\
 		$U/_fdinfo\
 		$U/_pimutextest\
+        $U/_recoverytest\
         $U/_logstress\
         $U/_forphan\
         $U/_dorphan\

@@ -27,10 +27,12 @@ main()
     kinit();
     kvminit();
     kvminithart();
-    procinit();
-        pimutexinit();
-    printk("Priority Inheritance Mutex initialized\n");
+   procinit();
 
+pimutexinit();
+printk("Priority Inheritance Mutex initialized\n");
+
+recoveryinit();
     // Initialize and test semaphore
     sem_init(&test_sem, 1, "test_sem");
     printk("Semaphore initialized\n");

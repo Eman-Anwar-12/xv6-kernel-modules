@@ -58,3 +58,6 @@ entry("fdinfo");
 entry("pimutex_init");
 entry("pimutex_lock");
 entry("pimutex_unlock");
+entry("checkpoint_save");
+entry("checkpoint_recover");
+entry("checkpoint_delete");
