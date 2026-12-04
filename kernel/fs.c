@@ -55,11 +55,11 @@ fsinit(int dev)
   uint b, bi;
   struct buf *bp;
 
-  for(b = 0; b < sb.size; b += BPB){
+  for (b = 0; b < sb.size; b += BPB) {
     bp = bread(dev, BBLOCK(b, sb));
 
-    for(bi = 0; bi < BPB && b + bi < sb.size; bi++){
-      if(bp->data[bi / 8] & (1 << (bi % 8)))
+    for (bi = 0; bi < BPB && b + bi < sb.size; bi++) {
+      if (bp->data[bi / 8] & (1 << (bi % 8)))
         used_blocks++;
     }
 
@@ -69,7 +69,6 @@ fsinit(int dev)
   initlog(dev, &sb);
   ireclaim(dev);
 }
-
 
 // Zero a block.
 static void
@@ -130,7 +129,7 @@ bfree(int dev, uint b)
   bp->data[bi / 8] &= ~m;
   log_write(bp);
   brelse(bp);
-    acquire(&fslock);
+  acquire(&fslock);
   if (used_blocks > 0)
     used_blocks--;
   release(&fslock);

@@ -48,8 +48,7 @@ recalculate_priority(struct proc *p)
     for (struct proc *w = proc; w < &proc[NPROC]; w++) {
       acquire(&w->lock);
 
-      if (w->chan == &mutexes[i] &&
-          w->priority > highest)
+      if (w->chan == &mutexes[i] && w->priority > highest)
         highest = w->priority;
 
       release(&w->lock);

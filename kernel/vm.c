@@ -500,7 +500,6 @@ vmfault(pagetable_t pagetable, uint64 psz, uint64 va, int read)
   return mem;
 }
 
-
 // Handle a write to a copy-on-write page.
 // Returns 0 on success, -1 if the address is not a valid COW page
 // or if a new physical page cannot be allocated.
@@ -518,8 +517,8 @@ cowfault(pagetable_t pagetable, uint64 va)
   va = PGROUNDDOWN(va);
   pte = walk(pagetable, va, 0);
 
-  if (pte == 0 || (*pte & PTE_V) == 0 ||
-      (*pte & PTE_U) == 0 || (*pte & PTE_COW) == 0)
+  if (pte == 0 || (*pte & PTE_V) == 0 || (*pte & PTE_U) == 0 ||
+      (*pte & PTE_COW) == 0)
     return -1;
 
   pa = PTE2PA(*pte);

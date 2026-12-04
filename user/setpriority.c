@@ -5,14 +5,14 @@
 int
 main(int argc, char *argv[])
 {
-  if(argc != 2){
+  if (argc != 2) {
     printf("Usage: setpriority priority\n");
     exit(1);
   }
 
   int priority = atoi(argv[1]);
 
-  if(setpriority(priority) < 0){
+  if (setpriority(priority) < 0) {
     printf("Invalid priority! Use 1 to 20.\n");
     exit(1);
   }

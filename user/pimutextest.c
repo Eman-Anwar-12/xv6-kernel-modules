@@ -38,18 +38,18 @@ main(void)
       exit(1);
     }
 
-   printf("Child: Mutex locked, base priority = 2\n");
+    printf("Child: Mutex locked, base priority = 2\n");
 
-token = 'R';
-write(fds[1], &token, 1);
+    token = 'R';
+    write(fds[1], &token, 1);
 
-// Give the parent time to block on the mutex.
-pause(10);
+    // Give the parent time to block on the mutex.
+    pause(10);
 
-printf("\nChild: Checking effective priority while holding mutex:\n");
-getprocs();
+    printf("\nChild: Checking effective priority while holding mutex:\n");
+    getprocs();
 
-pimutex_unlock(id);
+    pimutex_unlock(id);
     printf("\nChild: Mutex unlocked. Checking restored priority:\n");
     getprocs();
 

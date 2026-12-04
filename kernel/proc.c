@@ -22,7 +22,6 @@ struct kernel_event event_log[MAX_EVENTS];
 int event_count = 0;
 struct spinlock event_lock;
 
-
 struct proc *initproc;
 
 int nextpid = 1;
@@ -61,9 +60,10 @@ log_event(int pid, char *event)
 {
   acquire(&event_lock);
 
-  if(event_count < MAX_EVENTS){
+  if (event_count < MAX_EVENTS) {
     event_log[event_count].pid = pid;
-    safestrcpy(event_log[event_count].event, event, sizeof(event_log[event_count].event));
+    safestrcpy(event_log[event_count].event, event,
+               sizeof(event_log[event_count].event));
     event_count++;
   }
 
@@ -77,17 +77,14 @@ show_events(void)
 
   printk("===== Kernel Event Log =====\n");
 
-  for(int i = 0; i < event_count; i++){
-    printk("PID: %d | Event: %s\n",
-           event_log[i].pid,
-           event_log[i].event);
+  for (int i = 0; i < event_count; i++) {
+    printk("PID: %d | Event: %s\n", event_log[i].pid, event_log[i].event);
   }
 
   printk("Total Events: %d\n", event_count);
 
   release(&event_lock);
 }
-
 
 // initialize the proc table.
 void
@@ -173,9 +170,9 @@ found:
   p->state = USED;
   p->tmask = 0;
 
-  p->priority= 10;
+  p->priority = 10;
   p->cputicks = 0;
-// Allocate a trapframe page.
+  // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
     freeproc(p);
     release(&p->lock);
@@ -316,9 +313,9 @@ kfork(void)
   if ((np = allocproc()) == 0) {
     return -1;
   }
-np->tmask = p->tmask;
+  np->tmask = p->tmask;
   // Copy user memory from parent to child.
-np->priority = p->priority;
+  np->priority = p->priority;
   if (uvmcopy(p->pagetable, np->pagetable, p->sz) < 0) {
     freeproc(np);
     release(&np->lock);
@@ -380,9 +377,9 @@ kexit(int status)
   struct proc *p = myproc();
 
   if (p == initproc)
-  panic("init exiting");
+    panic("init exiting");
 
-log_event(p->pid, "EXIT");
+  log_event(p->pid, "EXIT");
   // Close all open files.
   for (int fd = 0; fd < NOFILE; fd++) {
     if (p->ofile[fd]) {
@@ -763,12 +760,12 @@ getprocs(void)
   struct proc *p;
   int count = 0;
 
-  for(p = proc; p < &proc[NPROC]; p++){
+  for (p = proc; p < &proc[NPROC]; p++) {
     acquire(&p->lock);
 
-    if(p->state != UNUSED){
-      printk("PID: %d | Name: %s | State: %d | Priority: %d\n",
-             p->pid, p->name, p->state, p->priority);
+    if (p->state != UNUSED) {
+      printk("PID: %d | Name: %s | State: %d | Priority: %d\n", p->pid, p->name,
+             p->state, p->priority);
       count++;
     }
 
@@ -791,7 +788,6 @@ getcputicks(void)
   return count;
 }
 
-
 // Count open file descriptors of the current process.
 int
 getopenfiles(void)
@@ -799,8 +795,8 @@ getopenfiles(void)
   struct proc *p = myproc();
   int count = 0;
 
-  for(int fd = 0; fd < NOFILE; fd++){
-    if(p->ofile[fd] != 0)
+  for (int fd = 0; fd < NOFILE; fd++) {
+    if (p->ofile[fd] != 0)
       count++;
   }
 

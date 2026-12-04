@@ -237,8 +237,7 @@ virtio_disk_rw(struct buf *b, int write)
 
   disk.info[idx[0]].status = 0xff;
 
-  disk.desc[idx[2]].addr =
-      (uint64)&disk.info[idx[0]].status;
+  disk.desc[idx[2]].addr = (uint64)&disk.info[idx[0]].status;
   disk.desc[idx[2]].len = 1;
   disk.desc[idx[2]].flags = VRING_DESC_F_WRITE;
   disk.desc[idx[2]].next = 0;
@@ -274,8 +273,7 @@ virtio_disk_intr()
 {
   acquire(&disk.vdisk_lock);
 
-  *R(VIRTIO_MMIO_INTERRUPT_ACK) =
-      *R(VIRTIO_MMIO_INTERRUPT_STATUS) & 0x3;
+  *R(VIRTIO_MMIO_INTERRUPT_ACK) = *R(VIRTIO_MMIO_INTERRUPT_STATUS) & 0x3;
 
   io_fence();
 

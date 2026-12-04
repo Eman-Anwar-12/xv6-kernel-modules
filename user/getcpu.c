@@ -9,7 +9,7 @@ main(void)
   volatile uint64 i;
 
   // Run a busy loop to allow CPU timer ticks to accumulate.
-  for(i = 0; i < 50000000; i++)
+  for (i = 0; i < 50000000; i++)
     ;
 
   uint64 cpu = getcpu();

@@ -56,9 +56,7 @@ kfree(void *pa)
   struct run *r;
   uint64 index;
 
-  if (((uint64)pa % PGSIZE) != 0 ||
-      (char *)pa < end ||
-      (uint64)pa >= PHYSTOP)
+  if (((uint64)pa % PGSIZE) != 0 || (char *)pa < end || (uint64)pa >= PHYSTOP)
     panic("kfree");
 
   index = (uint64)pa / PGSIZE;
@@ -92,9 +90,7 @@ krefinc(uint64 pa)
 {
   uint64 index;
 
-  if ((pa % PGSIZE) != 0 ||
-      (char *)pa < end ||
-      pa >= PHYSTOP)
+  if ((pa % PGSIZE) != 0 || (char *)pa < end || pa >= PHYSTOP)
     panic("krefinc");
 
   index = pa / PGSIZE;

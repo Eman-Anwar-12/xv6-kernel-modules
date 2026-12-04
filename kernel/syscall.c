@@ -32,8 +32,7 @@ int
 fetchaddr(uint64 addr, uint64 *ip)
 {
   struct proc *p = myproc();
-  if (addr >= p->sz ||
-      addr + sizeof(uint64) > p->sz)
+  if (addr >= p->sz || addr + sizeof(uint64) > p->sz)
     return -1;
   if (copyin(p->pagetable, p->sz, (char *)ip, addr, sizeof(*ip)) != 0)
     return -1;
@@ -54,12 +53,18 @@ argraw(int n)
 {
   struct proc *p = myproc();
   switch (n) {
-  case 0: return p->trapframe->a0;
-  case 1: return p->trapframe->a1;
-  case 2: return p->trapframe->a2;
-  case 3: return p->trapframe->a3;
-  case 4: return p->trapframe->a4;
-  case 5: return p->trapframe->a5;
+  case 0:
+    return p->trapframe->a0;
+  case 1:
+    return p->trapframe->a1;
+  case 2:
+    return p->trapframe->a2;
+  case 3:
+    return p->trapframe->a3;
+  case 4:
+    return p->trapframe->a4;
+  case 5:
+    return p->trapframe->a5;
   }
   panic("argraw");
   return -1;
@@ -110,35 +115,35 @@ extern uint64 sys_close(void);
 extern uint64 sys_sync(void);
 
 static uint64 (*syscalls[])(void) = {
-  [SYS_fork]    = sys_fork,
-  [SYS_exit]    = sys_exit,
-  [SYS_wait]    = sys_wait,
-  [SYS_pipe]    = sys_pipe,
-  [SYS_read]    = sys_read,
-  [SYS_kill]    = sys_kill,
-  [SYS_exec]    = sys_exec,
-  [SYS_fstat]   = sys_fstat,
-  [SYS_chdir]   = sys_chdir,
-  [SYS_dup]     = sys_dup,
-  [SYS_getpid]  = sys_getpid,
-  [SYS_sbrk]    = sys_sbrk,
-  [SYS_pause]   = sys_pause,
-  [SYS_uptime]  = sys_uptime,
-  [SYS_open]    = sys_open,
-  [SYS_write]   = sys_write,
-  [SYS_mknod]   = sys_mknod,
-  [SYS_unlink]  = sys_unlink,
-  [SYS_link]    = sys_link,
-  [SYS_mkdir]   = sys_mkdir,
-  [SYS_close]   = sys_close,
-  [SYS_sync]    = sys_sync,
-  [SYS_trace]   = sys_trace,
+  [SYS_fork] = sys_fork,
+  [SYS_exit] = sys_exit,
+  [SYS_wait] = sys_wait,
+  [SYS_pipe] = sys_pipe,
+  [SYS_read] = sys_read,
+  [SYS_kill] = sys_kill,
+  [SYS_exec] = sys_exec,
+  [SYS_fstat] = sys_fstat,
+  [SYS_chdir] = sys_chdir,
+  [SYS_dup] = sys_dup,
+  [SYS_getpid] = sys_getpid,
+  [SYS_sbrk] = sys_sbrk,
+  [SYS_pause] = sys_pause,
+  [SYS_uptime] = sys_uptime,
+  [SYS_open] = sys_open,
+  [SYS_write] = sys_write,
+  [SYS_mknod] = sys_mknod,
+  [SYS_unlink] = sys_unlink,
+  [SYS_link] = sys_link,
+  [SYS_mkdir] = sys_mkdir,
+  [SYS_close] = sys_close,
+  [SYS_sync] = sys_sync,
+  [SYS_trace] = sys_trace,
   [SYS_setpriority] = sys_setpriority,
   [SYS_getprocs] = sys_getprocs,
   [SYS_meminfo] = sys_meminfo,
-  [SYS_getcpu]  = sys_getcpu,
+  [SYS_getcpu] = sys_getcpu,
   [SYS_diskstats] = sys_diskstats,
-  [SYS_fsused]  = sys_fsused,
+  [SYS_fsused] = sys_fsused,
   [SYS_fstotal] = sys_fstotal,
   [SYS_ipcwrite] = sys_ipcwrite,
   [SYS_ipcread] = sys_ipcread,
@@ -160,12 +165,11 @@ syscall(void)
 
   num = p->trapframe->a7;
 
-  if(num > 0 && num < NELEM(syscalls) && syscalls[num]){
+  if (num > 0 && num < NELEM(syscalls) && syscalls[num]) {
     p->trapframe->a0 = syscalls[num]();
 
-    if((p->tmask & (1 << num)) != 0){
-      printk("%d: syscall %d -> %ld\n",
-             p->pid, num, p->trapframe->a0);
+    if ((p->tmask & (1 << num)) != 0) {
+      printk("%d: syscall %d -> %ld\n", p->pid, num, p->trapframe->a0);
     }
   } else {
     p->trapframe->a0 = -1;

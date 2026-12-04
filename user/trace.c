@@ -5,17 +5,17 @@
 int
 main(int argc, char *argv[])
 {
-    if(argc < 3){
-        printf("Usage: trace mask command\n");
-        exit(1);
-    }
-
-    int mask = atoi(argv[1]);
-
-    trace(mask);
-
-    exec(argv[2], &argv[2]);
-
-    printf("trace: execution failed\n");
+  if (argc < 3) {
+    printf("Usage: trace mask command\n");
     exit(1);
+  }
+
+  int mask = atoi(argv[1]);
+
+  trace(mask);
+
+  exec(argv[2], &argv[2]);
+
+  printf("trace: execution failed\n");
+  exit(1);
 }
