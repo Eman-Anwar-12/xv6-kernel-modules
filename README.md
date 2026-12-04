@@ -1,98 +1,141 @@
 # xv6 Kernel Modules
 
+<p align="center">
+  <b>Extending the MIT xv6-RISC-V Operating System</b>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/OS-xv6--RISC--V-blue">
+  <img src="https://img.shields.io/badge/Language-C-orange">
+  <img src="https://img.shields.io/badge/Architecture-RISC--V-green">
+  <img src="https://img.shields.io/badge/Modules-15-purple">
+</p>
+
 ## Project Overview
-This project extends the MIT xv6-RISC-V operating system by implementing 10 additional kernel modules. These modules provide enhanced process management, system monitoring, memory tracking, and resource management features.
 
-## Implemented Kernel Modules
+This project extends the educational MIT xv6-RISC-V operating system with 15 kernel modules and enhancements.
 
-1. **System Call Tracing** – Tracks system calls made by processes.
-2. **Priority-Based Scheduler** – Supports process scheduling based on priority.
-3. **Process Monitoring** – Displays process information such as PID, name, state, and priority.
-4. **Memory Usage Monitoring** – Reports available physical memory.
-5. **CPU Usage Monitoring** – Tracks CPU timer ticks for processes.
-6. **Disk I/O Monitoring** – Counts disk read and write requests.
-7. **Filesystem Usage Monitoring** – Reports used, free, and total filesystem blocks.
-8. **IPC Monitoring** – Tracks bytes written to and read from pipes.
-9. **Kernel Event Logger** – Records process creation and termination events.
-10. **Process Resource Manager** – Reports open file descriptors for the current process.
+The project covers practical operating system concepts, including process management, CPU scheduling, memory management, inter-process communication, synchronization, resource monitoring, and application recovery.
+
+It is developed in C and runs on the RISC-V architecture using the QEMU emulator.
+
+## Implemented Modules
+
+### Process Management and Scheduling
+
+1. **System Call Tracing** – Tracks system calls made by processes and displays tracing information for debugging.
+2. **Priority-Based Scheduling** – Allows processes to use assigned priorities for priority-based scheduling.
+3. **Process Information** – Retrieves process details such as PID, name, state, and priority.
+
+### Memory Management
+
+4. **Memory Information** – Reports physical memory information, including available memory.
+5. **Copy-on-Write Fork** – Allows parent and child processes to initially share memory pages. A separate copy is created when a process attempts to modify a shared page. Reference counting helps manage shared physical pages.
+
+### System Resource Management
+
+6. **CPU Usage Tracking** – Tracks CPU timer ticks to provide information about processor usage.
+7. **Disk I/O Statistics** – Tracks disk read and write operations.
+8. **Filesystem Information** – Reports filesystem usage, including used and free blocks.
+9. **File Descriptor Information** – Reports open file descriptors for processes.
+
+### Inter-Process Communication and Kernel Events
+
+10. **IPC Statistics** – Tracks bytes written to and read from pipes.
+11. **Kernel Event Logger** – Records process events such as process creation and termination.
+
+### Synchronization
+
+12. **Kernel Semaphore** – Provides semaphore initialization, wait, and signal operations to coordinate access to shared resources.
+13. **Reader-Writer Lock** – Supports shared access for readers and exclusive access for writers.
+14. **Priority Inheritance Mutex** – Implements mutex synchronization with priority inheritance to help prevent priority inversion.
+
+### Application Recovery
+
+15. **Application Checkpoint Recovery** – Demonstrates saving application state in checkpoints and recovering from a saved state.
 
 ## Technologies Used
 
 - C Programming Language
+- MIT xv6-RISC-V
 - RISC-V Architecture
-- xv6-RISC-V Operating System
 - Ubuntu / WSL
 - QEMU Emulator
+- RISC-V GNU Toolchain
+- Make
 - Git and GitHub
 
-## Requirements
+## Project Requirements
 
-- Ubuntu or WSL
-- RISC-V GNU Toolchain
-- QEMU
+- Ubuntu or Windows Subsystem for Linux (WSL)
+- RISC-V GNU Compiler Toolchain
+- QEMU for RISC-V
 - Make
 - Git
 
-## Build and Run
+## Installation and Setup
 
 Clone the repository:
 
 ```bash
 git clone -b eman-xv6-modules https://github.com/Eman-Anwar-12/xv6-kernel-modules.git
+cd xv6-kernel-modules
 ```
 
-Navigate to the project:
-
-```bash
-cd xv6-riscv
-```
-
-Build xv6:
+Build the operating system:
 
 ```bash
 make clean
 make
 ```
 
-Run xv6:
+Run xv6 using QEMU:
 
 ```bash
 make qemu
 ```
 
-## Testing Modules
+## Testing
 
-Run these commands inside the xv6 shell:
+Run the following commands inside the xv6 shell:
 
 | Module | Test Command |
 |---|---|
-| System Call Tracing | `trace 32 cat README` |
-| Priority Scheduler | `setpriority 5` |
-| Process Monitoring | `getprocs` |
-| Memory Monitoring | `meminfo` |
-| CPU Monitoring | `getcpu` |
-| Disk I/O Monitoring | `diskinfo` |
-| Filesystem Monitoring | `fsinfo` |
-| IPC Monitoring | `ipcinfo` |
+| System Call Tracing | `trace 1 ls` |
+| Priority Scheduling | `setpriority 5` |
+| Process Information | `getprocs` |
+| Memory Information | `meminfo` |
+| CPU Usage | `getcpu` |
+| Disk I/O Statistics | `diskinfo` |
+| Filesystem Information | `fsinfo` |
+| IPC Statistics | `ipcinfo` |
 | Kernel Event Logger | `klog` |
-| Resource Manager | `fdinfo` |
+| File Descriptor Information | `fdinfo` |
+| Priority Inheritance Mutex | `pimutextest` |
+| Application Checkpoint Recovery | `recoverytest` |
 
-## Project Objectives
+**Additional implementation notes:**
 
-- Understand xv6 kernel architecture.
-- Learn how system calls work.
-- Explore process and memory management.
-- Monitor system resources.
-- Gain practical experience with operating system development.
+- Copy-on-Write is integrated into the fork and virtual-memory implementation.
+- Semaphore initialization, wait, and signal operations are demonstrated during kernel startup.
+- Reader-Writer Lock initialization and read/write operations are demonstrated during kernel startup.
+
+## Learning Objectives
+
+- Understand xv6 kernel architecture and system calls.
+- Explore process scheduling and process management.
+- Implement memory-management techniques.
+- Understand inter-process communication.
+- Practice synchronization using semaphores, locks, and mutexes.
+- Monitor operating system resources.
+- Build and test kernel-level features using QEMU.
+
+## Repository
+
+**GitHub:** https://github.com/Eman-Anwar-12/xv6-kernel-modules
 
 ## Author
 
 **Eman Anwar**
 
 Computer Science Student
-
-GitHub: [Eman-Anwar-12](https://github.com/Eman-Anwar-12)
-
-## Acknowledgment
-
-Based on the MIT xv6-RISC-V educational operating system.
