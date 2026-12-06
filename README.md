@@ -99,26 +99,25 @@ make qemu
 
 Run the following commands inside the xv6 shell:
 
-| Module | Test Command |
+| Module | Test Command / Verification |
 |---|---|
 | System Call Tracing | `trace 1 ls` |
 | Priority Scheduling | `setpriority 5` |
 | Process Information | `getprocs` |
 | Memory Information | `meminfo` |
+| Copy-on-Write Fork | `usertests` |
 | CPU Usage | `getcpu` |
 | Disk I/O Statistics | `diskinfo` |
 | Filesystem Information | `fsinfo` |
+| File Descriptor Information | `fdinfo` |
 | IPC Statistics | `ipcinfo` |
 | Kernel Event Logger | `klog` |
-| File Descriptor Information | `fdinfo` |
+| Kernel Semaphore | Boot-time output |
+| Reader-Writer Lock | Boot-time output |
 | Priority Inheritance Mutex | `pimutextest` |
 | Application Checkpoint Recovery | `recoverytest` |
 
-**Additional implementation notes:**
-
-- Copy-on-Write is integrated into the fork and virtual-memory implementation.
-- Semaphore initialization, wait, and signal operations are demonstrated during kernel startup.
-- Reader-Writer Lock initialization and read/write operations are demonstrated during kernel startup.
+**Note:** Semaphore and Reader-Writer Lock operations are demonstrated during kernel startup. Copy-on-Write is integrated into fork and virtual-memory implementation; `usertests` provides broader functional verification.
 
 ## Learning Objectives
 
